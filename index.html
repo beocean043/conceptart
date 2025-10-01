@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>컨셉아트 포트폴리오</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+     <div class="gallery">
+    <!-- 썸네일 12개 -->
+    <!-- 반복 -->
+    <div class="thumb" data-full="images/팬아트.png">
+      <img src="images/팬아트.png" alt="Thumbnail 0">
+    </div>
+    <div class="thumb" data-full="images/1.png">
+      <img src="images/1.png" alt="Thumbnail 1">
+    </div>
+    <div class="thumb" data-full="images/2.png">
+      <img src="images/2.png" alt="Thumbnail 2">
+    </div>
+    <div class="thumb" data-full="images/3.png">
+      <img src="images/3.png" alt="Thumbnail 3">
+    </div>
+    <div class="thumb" data-full="images/4.png">
+      <img src="images/4.png" alt="Thumbnail 4">
+    </div>
+    <div class="thumb" data-full="images/5.png">
+      <img src="images/5.png" alt="Thumbnail 5">
+    </div>
+    <div class="thumb" data-full="images/6.png">
+      <img src="images/6.png" alt="Thumbnail 6">
+    </div>
+    <div class="thumb" data-full="images/7.png">
+      <img src="images/7.png" alt="Thumbnail 7">
+    </div>
+    <div class="thumb" data-full="images/8.png">
+      <img src="images/8.png" alt="Thumbnail 8">
+    </div>
+    <div class="thumb" data-full="images/9.png">
+      <img src="images/9.png" alt="Thumbnail 9">
+    </div>
+    <div class="thumb" data-full="images/10.png">
+      <img src="images/10.png" alt="Thumbnail 10">
+    </div>
+    <div class="thumb" data-full="images/11.png">
+      <img src="images/11.png" alt="Thumbnail 11">
+    </div>
+  </div>
+
+  <!-- 팝업 오버레이 -->
+  <div class="popup" id="popup">
+    <img id="popup-img" src="" alt="Full Image">
+  </div>
+
+  
+  <script>
+const thumbs = document.querySelectorAll('.thumb');
+const popup = document.getElementById('popup');
+const popupImg = document.getElementById('popup-img');
+
+let zoomLevel = 1;
+let isDragging = false;
+let startX, startY;
+let imgX = 0, imgY = 0;
+
+thumbs.forEach(thumb => {
+  thumb.addEventListener('click', () => {
+    popup.classList.add('active');
+
+    // 초기 확대/이동 상태 미리 초기화 (이전 이미지 잔상 방지)
+    zoomLevel = 1;
+    imgX = 0;
+    imgY = 0;
+    updateTransform();
+
+    const imgSrc = thumb.getAttribute('data-full');
+
+    // 이미지가 완전히 로드된 후 초기 위치와 확대 상태를 다시 한 번 확실히 설정
+    popupImg.onload = () => {
+      zoomLevel = 1;
+      imgX = 0;
+      imgY = 0;
+      updateTransform();
+    };
+
+    // 이미지 소스 변경 -> 로드 시작
+    popupImg.src = imgSrc;
+  });
+});
+
+// 팝업 닫기 (팝업 바깥 클릭 시)
+popup.addEventListener('click', (e) => {
+  if (e.target === popup) {
+    popup.classList.remove('active');
+    popupImg.src = '';
+  }
+});
+
+// 확대/축소 (마우스 휠)
+popup.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const zoomAmount = 0.1;
+  if (e.deltaY < 0) {
+    zoomLevel += zoomAmount;
+  } else {
+    zoomLevel = Math.max(1, zoomLevel - zoomAmount);
+  }
+  updateTransform();
+});
+
+// 드래그 시작
+popupImg.addEventListener('mousedown', (e) => {
+  isDragging = true;
+  startX = e.clientX - imgX;
+  startY = e.clientY - imgY;
+  popup.style.cursor = 'grabbing';
+  e.preventDefault();
+});
+
+// 드래그 중
+window.addEventListener('mousemove', (e) => {
+  if (isDragging) {
+    imgX = e.clientX - startX;
+    imgY = e.clientY - startY;
+    updateTransform();
+  }
+});
+
+// 드래그 종료
+window.addEventListener('mouseup', () => {
+  isDragging = false;
+  popup.style.cursor = 'grab';
+});
+
+// 이미지 위치와 확대 상태를 업데이트하는 함수
+function updateTransform() {
+  popupImg.style.transform = `translate(${imgX}px, ${imgY}px) scale(${zoomLevel})`;
+}
+  </script>
+</body>
+</html>
